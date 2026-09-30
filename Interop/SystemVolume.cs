@@ -18,6 +18,14 @@ namespace MiniPlayerBand
             return (IAudioEndpointVolume)o;
         }
 
+        // Snapped to whole percents: summing 0.02f steps drifts, and a 1e-7 residue reads
+        // as "0%" while still being audible.
+        internal static float NextLevelCore(float cur, float delta)
+        {
+            double next = Math.Round((cur + delta) * 100) / 100;
+            return (float)Math.Max(0, Math.Min(1, next));
+        }
+
         // Shift the master level and return the new percentage, or -1 on failure.
         internal static int Adjust(float delta)
         {
@@ -26,9 +34,13 @@ namespace MiniPlayerBand
             try
             {
                 if (vol.GetMasterVolumeLevelScalar(out float cur) != 0) return -1;
-                float next = Math.Max(0f, Math.Min(1f, cur + delta));
+                float next = NextLevelCore(cur, delta);
                 var ctx = Guid.Empty;
                 vol.SetMasterVolumeLevelScalar(next, ref ctx);
+                // Scalar 0 is the device's minimum dB, not silence, so mute at 0 like the
+                // Windows flyout does; undo only that auto-mute, not a middle-click one.
+                if (next == 0f) vol.SetMute(true, ref ctx);
+                else if (cur == 0f) vol.SetMute(false, ref ctx);
                 return (int)Math.Round(next * 100);
             }
             catch { return -1; }
