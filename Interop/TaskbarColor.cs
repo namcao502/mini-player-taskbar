@@ -24,6 +24,10 @@ namespace MiniPlayerBand
                 if (tray == IntPtr.Zero || !GetWindowRect(tray, out var r)) return null;
                 int w = r.Right - r.Left, h = r.Bottom - r.Top;
                 if (w <= 0 || h <= 0) return null;
+                // Auto-hide parks the taskbar off-screen, and an off-screen blit reads
+                // transparent black, which BackColor rejects with an exception.
+                var trayRect = Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
+                if (!IsFullyOnScreen(trayRect, System.Windows.Forms.Screen.FromRectangle(trayRect).Bounds)) return null;
 
                 using (var bmp = new Bitmap(w, 1))
                 {
@@ -39,10 +43,15 @@ namespace MiniPlayerBand
                     if (counts.Count == 0) return null;
                     int mode = 0, best = -1;
                     foreach (var kv in counts) if (kv.Value > best) { best = kv.Value; mode = kv.Key; }
-                    return Color.FromArgb(mode);
+                    var color = Color.FromArgb(mode);
+                    if (color.A != 255) return null;  // not a real screen pixel; BackColor would throw
+                    return color;
                 }
             }
             catch { return null; }  // locked workstation, or the shell is mid-restart
         }
+
+        // False while the taskbar is auto-hidden or sliding in: part of it is off its monitor.
+        internal static bool IsFullyOnScreen(Rectangle tray, Rectangle screen) => screen.Contains(tray);
     }
 }

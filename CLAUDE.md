@@ -121,7 +121,11 @@ constraints, most learned the hard way:
   never a color.** It used to swallow failures into a black fallback, and a band built
   while the workstation was locked — `CopyFromScreen` throws `handle is invalid` there —
   painted itself `0,0,0` and stayed 16 levels off a real `16,16,16` dark taskbar forever.
-  On null, `ApplyTheme` keeps the current colors and calls `RetryTheme`. The three paths:
+  On null, `ApplyTheme` keeps the current colors and calls `RetryTheme`. An **auto-hidden
+  taskbar** is the other null case: `Shell_TrayWnd` sits mostly off-screen (`0,1078,1920,1118`),
+  and an off-screen `CopyFromScreen` returns `A=0` black with no exception. Assigning that to
+  `BackColor` throws "Control does not support transparent background colors" in Explorer.
+  So `Sample()` returns null unless `IsFullyOnScreen`. The three paths:
   - `UserPreferenceChanged` → `RetryTheme` (4 samples over ~2s; the taskbar repaints
     *after* the notification, so one immediate sample reads the old color).
   - `SessionSwitch` (`SessionUnlock` / `ConsoleConnect`) → `RetryTheme`, because unlocking
