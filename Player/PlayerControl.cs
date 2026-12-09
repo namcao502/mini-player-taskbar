@@ -120,6 +120,7 @@ namespace MiniPlayerBand
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
+            RegisterHotkeys();  // per handle, outside the guard: a recreated handle loses them
             if (_inited) return;
             _inited = true;
             // Shown once ever, since nothing on the band spells the gestures out. Delayed

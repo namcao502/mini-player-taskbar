@@ -97,6 +97,12 @@ namespace MiniPlayerBand
             if (e is HandledMouseEventArgs h) h.Handled = true;  // stop it bubbling to the parent (double-counts the step)
             int notches = e.Delta / 120;
             if (notches == 0) return;
+            AdjustVolumeAndShow(notches);
+        }
+
+        // Shared by the wheel and the Ctrl+Up/Down hotkeys.
+        void AdjustVolumeAndShow(int notches)
+        {
             int pct = SystemVolume.Adjust(0.02f * notches);  // +/- 2 units (0-100 scale) per notch
             if (pct >= 0) ShowReadout(Loc.S.VolumePrefix + pct + "%");
         }
