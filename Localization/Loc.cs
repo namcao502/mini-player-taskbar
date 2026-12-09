@@ -44,6 +44,7 @@ namespace MiniPlayerBand
             CheatMute = "Middle-click  =  mute / unmute",
             CheatSeek = "Click the bottom edge  =  seek within the track",
             CheatMenu = "Right-click  =  menu (transport, copy title / artist)",
+            CheatHotkeys = "Ctrl + Left / Right  =  previous / next;  Ctrl + Up / Down  =  volume",
             Ok = "OK",
         };
 
@@ -77,6 +78,7 @@ namespace MiniPlayerBand
             CheatMute = "Nhấn chuột giữa  =  tắt / bật tiếng",
             CheatSeek = "Nhấn mép dưới  =  tua trong bài",
             CheatMenu = "Nhấn chuột phải  =  menu (điều khiển, sao chép tên / nghệ sĩ)",
+            CheatHotkeys = "Ctrl + Trái / Phải  =  bài trước / sau;  Ctrl + Lên / Xuống  =  âm lượng",
             Ok = "OK",
         };
 

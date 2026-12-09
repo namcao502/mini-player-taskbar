@@ -33,6 +33,7 @@ namespace MiniPlayerBand
                 Loc.S.CheatMute,
                 Loc.S.CheatSeek,
                 Loc.S.CheatMenu,
+                Loc.S.CheatHotkeys,
             };
 
             Font = SystemFonts.MessageBoxFont;  // clean dialog look (Segoe UI 9pt)

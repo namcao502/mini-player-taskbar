@@ -16,7 +16,7 @@ namespace MiniPlayerBand
         public string AboutDesc;
         public string ZonePrev, ZonePlay, ZoneNext;
         public string FracLeft, FracMiddle, FracRight;
-        public string CheatVolume, CheatMute, CheatSeek, CheatMenu;
+        public string CheatVolume, CheatMute, CheatSeek, CheatMenu, CheatHotkeys;
         public string Ok;
     }
 }
