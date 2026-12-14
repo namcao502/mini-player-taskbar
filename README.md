@@ -54,17 +54,16 @@ one administrator prompt.
 Needs the [Rust toolchain](https://rustup.rs) (stable, MSVC target).
 
 ```
-cd rust
 cargo test
 cargo build --release
 ```
 
-The DLL lands in `rust\target\release\miniplayer_band.dll`.
+The DLL lands in `target\release\miniplayer_band.dll`.
 
 ## Develop
 
-- `rust\scripts\dev-register.ps1` registers `rust\deploy\miniplayer_band.dll` (HKCU, no admin).
-- `rust\scripts\dev-reload.ps1` rebuilds, restarts Explorer (it keeps the DLL locked) and swaps
-  the fresh DLL into `rust\deploy\`, so no re-registration is needed.
+- `scripts\dev-register.ps1` registers `deploy\miniplayer_band.dll` (HKCU, no admin).
+- `scripts\dev-reload.ps1` rebuilds, restarts Explorer (it keeps the DLL locked) and swaps
+  the fresh DLL into `deploy\`, so no re-registration is needed.
 
 Releases are published by `.github/workflows/release.yml` when a `v*` tag is pushed.

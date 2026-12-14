@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Windows taskbar **deskband**: a native COM in-proc server written in Rust (`rust/`, crate
+A Windows taskbar **deskband**: a native COM in-proc server written in Rust (repo root, crate
 `miniplayer-band`, output `miniplayer_band.dll`) that docks *inside* the Windows 10 taskbar and
 shows the current media session: track title + artist on two rows, with the text itself acting
 as three invisible click zones (left 1/4 previous, middle play/pause, right 1/4 next). It reads
@@ -21,7 +21,7 @@ the installer still detects and unregisters it on machines that have it.
 
 ## Commands
 
-All from `rust/`:
+All from the repo root:
 
 - Test: `cargo test` (unit tests cover `src/logic/` and a few pure helpers).
 - Build: `cargo build --release` -> `target\release\miniplayer_band.dll`.
@@ -41,13 +41,14 @@ without `v` (read by `option_env!` in `src/sys/update.rs`; a local build reports
 
 | Path | Holds |
 |---|---|
-| `rust/src/lib.rs` | DLL exports (`DllGetClassObject`, `DllCanUnloadNow`, `DllRegisterServer`, ...), CLSID `{18288a0f-d0a9-4fa1-8e9f-909409ace35f}`, live-object count. Never change the CLSID: installed copies and the installer use it. |
-| `rust/src/registry.rs` | Self-registration in HKCU (CLSID keys + CATID_DeskBand), drops Explorer's component-category cache. |
-| `rust/src/band.rs` | The COM object: `IDeskBand2`, `IDockingWindow`, `IOleWindow`, `IObjectWithSite`, `IPersistStream`. Creates the player window. |
-| `rust/src/player/` | The band window: `mod.rs` (state, wndproc, timers, SMTC snapshots), `paint.rs`, `input.rs` (zones, tooltip, seek, wheel, mute, hotkeys, readout), `menu.rs` (right-click menu, copy, update check), `theme.rs` (taskbar color, hidden listener window). |
-| `rust/src/smtc.rs` | SMTC worker thread (MTA). Talks to the UI only through a channel + `PostMessage`. |
-| `rust/src/sys/` | Thin Win32 wrappers: `taskbar.rs` (color sample, height), `tooltip.rs`, `volume.rs` (Core Audio), `clipboard.rs`, `update.rs` (WinHTTP + installer launch). |
-| `rust/src/logic/` | Pure, unit-tested logic: session pick, timeline/progress, layout and row split, color, version compare, click zones. Put new logic here, keep the Win32 side a thin caller. |
+| `src/lib.rs` | DLL exports (`DllGetClassObject`, `DllCanUnloadNow`, `DllRegisterServer`, ...), CLSID `{18288a0f-d0a9-4fa1-8e9f-909409ace35f}`, live-object count. Never change the CLSID: installed copies and the installer use it. |
+| `src/registry.rs` | Self-registration in HKCU (CLSID keys + CATID_DeskBand), drops Explorer's component-category cache. |
+| `src/band.rs` | The COM object: `IDeskBand2`, `IDockingWindow`, `IOleWindow`, `IObjectWithSite`, `IPersistStream`. Creates the player window. |
+| `src/player/` | The band window: `mod.rs` (state, wndproc, timers, SMTC snapshots), `paint.rs`, `input.rs` (zones, tooltip, seek, wheel, mute, hotkeys, readout), `menu.rs` (right-click menu, copy, update check), `theme.rs` (taskbar color, hidden listener window). |
+| `src/smtc.rs` | SMTC worker thread (MTA). Talks to the UI only through a channel + `PostMessage`. |
+| `src/sys/` | Thin Win32 wrappers: `taskbar.rs` (color sample, height), `tooltip.rs`, `volume.rs` (Core Audio), `clipboard.rs`, `update.rs` (WinHTTP + installer launch). |
+| `src/logic/` | Pure, unit-tested logic: session pick, timeline/progress, layout and row split, color, version compare, click zones. Put new logic here, keep the Win32 side a thin caller. |
+| `scripts/dev-register.ps1`, `scripts/dev-reload.ps1` | Dev loop (see Commands). |
 | `scripts/install.ps1`, `scripts/uninstall.ps1` | `irm ... \| iex` installer and its uninstaller. ASCII only (text piped through `iex` may be decoded with the wrong code page). |
 
 ## Installer

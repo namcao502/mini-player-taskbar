@@ -1,4 +1,6 @@
-# Rust build output lives in rust/target (rust/.gitignore)
+# Build output and the dev copy of the DLL Explorer loads
+/target/
+/deploy/
 
 # Editors
 .vs/

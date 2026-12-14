@@ -16,7 +16,6 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Test
-        working-directory: rust
         run: cargo test
 
       # MINIPLAYER_VERSION is read at compile time (src/sys/update.rs) for "Check for updates".
@@ -26,11 +25,11 @@ jobs:
         run: |
           $version = '${{ github.ref_name }}'.TrimStart('v')
           $env:MINIPLAYER_VERSION = $version
-          cargo build --release --manifest-path rust/Cargo.toml
+          cargo build --release --manifest-path Cargo.toml
           if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
           $stage = 'dist/stage'
           New-Item -ItemType Directory -Force $stage | Out-Null
-          Copy-Item rust/target/release/miniplayer_band.dll $stage
+          Copy-Item target/release/miniplayer_band.dll $stage
           Copy-Item scripts/uninstall.ps1 $stage
           Set-Content "$stage/VERSION.txt" $version -Encoding ascii
           Compress-Archive "$stage/*" dist/MiniPlayer-win10-x64.zip
