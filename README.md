@@ -46,6 +46,22 @@ dotnet build -c Release
 
 ## Install
 
+In PowerShell (Windows 10):
+
+```
+irm https://github.com/namcao502/mini-player-taskbar/releases/latest/download/install.ps1 | iex
+```
+
+It installs the latest release into `%LOCALAPPDATA%\Programs\MiniPlayer`, registers the
+deskband (one administrator prompt), and adds **Mini Player (taskbar)** to "Apps & features",
+which is also where you uninstall it. Then enable it: **right-click the taskbar → Toolbars →
+Mini Player**. Running the same command again updates it (Explorer restarts to load the new
+version).
+
+Releases are published by `.github/workflows/release.yml` when a `v*` tag is pushed.
+
+## Install from source
+
 Register the COM DLL (writes to the registry, so it self-elevates to admin):
 
 ```

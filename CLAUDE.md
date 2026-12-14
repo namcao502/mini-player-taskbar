@@ -80,7 +80,8 @@ registered.
 | `Interop/ZoneTip.cs` | Native tracking tooltip; the WinForms one cannot show here. |
 | `Ui/AboutForm.cs` | About / how-to dialog. Embeds a second, real `PlayerControl` (`firstRunEligible: false`) as a live, interactive demo instead of drawing a mock. |
 | `Localization/` | `Lang`, `Strings`, `Loc` (EN/VI table + persistence). |
-| `scripts/` | `register.bat`, `unregister.bat`, `rebuild.ps1`. Paths inside resolve `%~dp0..`. |
+| `scripts/` | `register.bat`, `unregister.bat`, `rebuild.ps1`. Paths inside resolve `%~dp0..`. Plus `install.ps1` / `uninstall.ps1` for the `irm ... \| iex` install: one folder per version under `%LOCALAPPDATA%\Programs\MiniPlayer` (Explorer locks the loaded DLL), one UAC prompt for RegAsm. Keep both ASCII-only. `MINIPLAYER_INSTALL_BASE` points the installer at a local asset folder for testing. |
+| `.github/workflows/release.yml` | On a `v*` tag: test, build with `-p:Version`, publish `install.ps1` + `MiniPlayer-win10-x64.zip` + `SHA256SUMS.txt`. |
 | `Tests/MiniPlayerBand.Tests/` | xUnit project covering the pure `*Core`/`Compute*` functions above. Nests under the repo root alongside `MiniPlayerBand.csproj`, so that project excludes `Tests\**\*.cs` from its own implicit glob -- otherwise it compiles the test sources (and collides with their generated `AssemblyInfo.cs`) into itself too. |
 
 ## Architecture
