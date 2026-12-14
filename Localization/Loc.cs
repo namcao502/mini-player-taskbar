@@ -42,8 +42,9 @@ namespace MiniPlayerBand
             CheatVolume = "Scroll the wheel over the player  =  volume",
             CheatMute = "Middle-click  =  mute / unmute",
             CheatSeek = "Click the bottom edge  =  seek within the track",
-            CheatMenu = "Right-click  =  menu (transport, copy title / artist)",
-            CheatHotkeys = "Ctrl + Left / Right  =  previous / next;  Ctrl + Up / Down  =  volume",
+            CheatMenu = "Right-click  =  menu (transport, copy title / artist, check for updates)",
+            CheatHotkeysTrack = "Ctrl + Left / Right  =  previous / next track (anywhere in Windows)",
+            CheatHotkeysVolume = "Ctrl + Up / Down  =  volume (anywhere in Windows; hold to repeat)",
             Ok = "OK",
         };
 

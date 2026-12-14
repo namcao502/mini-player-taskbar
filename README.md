@@ -23,11 +23,12 @@ Scroll the mouse wheel over the band to change system volume.
 - Mouse wheel over the band changes system volume by 2 units per notch (no OSD banner)
 - Middle-click to mute / unmute. Volume and mute both report on the second row and keep
   the track title on the first
-- Right-click menu: transport, copy title / artist, language, and an **About / How to use**
-  dialog that draws a labeled sample of the player so the gestures are discoverable — shown
-  automatically the first time you run it, since nothing on the band advertises the menu
-- **English and Vietnamese** (right-click → Language) — applies instantly, remembers your
-  choice, and defaults to your Windows display language
+- Global hotkeys: **Ctrl+Left / Ctrl+Right** = previous / next, **Ctrl+Up / Ctrl+Down** =
+  volume (system-wide while the band is loaded, so they replace word-jump in other apps)
+- Right-click menu: transport, copy title / artist, **Check for updates**, and an **About /
+  How to use** dialog that draws a labeled sample of the player so the gestures are
+  discoverable — shown automatically the first time you run it, since nothing on the band
+  advertises the menu
 - Background samples and matches your taskbar color
 - Event-driven via SMTC (no polling)
 - Adapts to normal and "Use small taskbar buttons" heights and DPI scaling

@@ -25,7 +25,8 @@ namespace MiniPlayerBand
 
         public AboutForm(Version version)
         {
-            _heading = Loc.AppName + " " + version;
+            // Three parts, matching the release tag release.yml stamps into the assembly (v1.2.0 -> 1.2.0.0).
+            _heading = Loc.AppName + " " + version.ToString(3);
 
             _captions = new[]
             {
@@ -33,7 +34,8 @@ namespace MiniPlayerBand
                 Loc.S.CheatMute,
                 Loc.S.CheatSeek,
                 Loc.S.CheatMenu,
-                Loc.S.CheatHotkeys,
+                Loc.S.CheatHotkeysTrack,
+                Loc.S.CheatHotkeysVolume,
             };
 
             Font = SystemFonts.MessageBoxFont;  // clean dialog look (Segoe UI 9pt)
