@@ -1,9 +1,9 @@
-# Build output
-bin/
-obj/
+# Rust build output lives in rust/target (rust/.gitignore)
 
-# Visual Studio / Rider
+# Editors
 .vs/
 .idea/
-*.user
-*.suo
+.vscode/
+
+# Local planning notes
+/docs/

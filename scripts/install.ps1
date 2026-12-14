@@ -1,7 +1,8 @@
 # Mini Player installer. Run in PowerShell:
 #   irm https://github.com/namcao502/mini-player-taskbar/releases/latest/download/install.ps1 | iex
-# Installs into %LOCALAPPDATA%\Programs\MiniPlayer\<version>, registers the deskband (one UAC
-# prompt: RegAsm writes HKLM) and adds it to "Apps & features". Windows 10 only.
+# Installs into %LOCALAPPDATA%\Programs\MiniPlayer\<version>, registers the deskband per user
+# (regsvr32 writes HKCU, no UAC) and adds it to "Apps & features". Migrating from the old .NET
+# band costs one UAC prompt (RegAsm /unregister writes HKLM). Windows 10 only.
 # ASCII only: text piped through "irm | iex" may be decoded with the wrong code page.
 
 & {
@@ -14,7 +15,8 @@
     $base = 'https://github.com/namcao502/mini-player-taskbar/releases/latest/download'
     if ($env:MINIPLAYER_INSTALL_BASE) { $base = $env:MINIPLAYER_INSTALL_BASE }
     $zipName = 'MiniPlayer-win10-x64.zip'
-    $clsid = '{d7b2e4a1-3f56-4c8b-9e0d-2a6c1f5b8e44}'
+    $clsid = '{18288a0f-d0a9-4fa1-8e9f-909409ace35f}'
+    $legacyClsid = '{d7b2e4a1-3f56-4c8b-9e0d-2a6c1f5b8e44}'
     $root = Join-Path $env:LOCALAPPDATA 'Programs\MiniPlayer'
     $regAsm = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\RegAsm.exe'
 
@@ -22,7 +24,6 @@
     if ([Environment]::OSVersion.Version.Build -ge 22000) {
         throw 'Mini Player needs Windows 10: Windows 11 no longer supports taskbar toolbars (deskbands).'
     }
-    if (-not (Test-Path $regAsm)) { throw ".NET Framework 4.8 (64-bit) was not found: $regAsm is missing." }
 
     $temp = Join-Path ([IO.Path]::GetTempPath()) ('miniplayer-install-' + [Guid]::NewGuid())
     New-Item -ItemType Directory -Force $temp | Out-Null
@@ -46,35 +47,76 @@
         Expand-Archive "$temp\$zipName" -DestinationPath "$temp\unzipped"
         $version = (Get-Content "$temp\unzipped\VERSION.txt" | Select-Object -First 1).Trim()
         $installDir = Join-Path $root $version
-        $dll = Join-Path $installDir 'MiniPlayerBand.dll'
+        $dll = Join-Path $installDir 'miniplayer_band.dll'
         New-Item -ItemType Directory -Force $installDir | Out-Null
         Copy-Item "$temp\unzipped\*" $installDir -Force
         Copy-Item "$temp\unzipped\uninstall.ps1" $root -Force
 
-        # Whatever is registered now: an older install, or a dev build's bin folder.
-        $oldDll = $null
-        $codeBase = (Get-ItemProperty "Registry::HKEY_CLASSES_ROOT\CLSID\$clsid\InprocServer32" -ErrorAction SilentlyContinue).CodeBase
-        if ($codeBase) { $oldDll = ([Uri]$codeBase).LocalPath }
-        $isUpdate = [bool]$oldDll
+        # A registered Rust band means update; a registered .NET band means migration.
+        $rustDll = (Get-ItemProperty "Registry::HKEY_CURRENT_USER\Software\Classes\CLSID\$clsid\InprocServer32" -ErrorAction SilentlyContinue).'(default)'
+        $isUpdate = [bool]$rustDll
+        $legacyCodeBase = (Get-ItemProperty "Registry::HKEY_CLASSES_ROOT\CLSID\$legacyClsid\InprocServer32" -ErrorAction SilentlyContinue).CodeBase
+        $legacyDll = $null
+        if ($legacyCodeBase) { $legacyDll = ([Uri]$legacyCodeBase).LocalPath }
 
-        # A .cmd run elevated, so the whole registration costs a single UAC prompt.
-        $cmd = Join-Path $temp 'register.cmd'
-        $lines = @('@echo off')
-        if ($oldDll -and (Test-Path $oldDll) -and $oldDll -ne $dll) { $lines += "`"$regAsm`" /unregister `"$oldDll`" >nul" }
-        $lines += "`"$regAsm`" /codebase `"$dll`" >nul || exit /b 1"
-        Set-Content $cmd $lines -Encoding Ascii
-        Write-Host 'Registering the deskband (accept the administrator prompt)...'
-        $proc = Start-Process cmd.exe -ArgumentList '/c', "`"$cmd`"" -Verb RunAs -Wait -PassThru -WindowStyle Hidden
-        if ($proc.ExitCode -ne 0) { throw "RegAsm failed (exit code $($proc.ExitCode)). The deskband is not registered." }
+        if ($legacyDll) {
+            if ((Test-Path $regAsm) -and (Test-Path $legacyDll)) {
+                Write-Host 'Removing the old .NET band (accept the administrator prompt)...'
+                $proc = Start-Process $regAsm -ArgumentList '/unregister', "`"$legacyDll`"" -Verb RunAs -Wait -PassThru -WindowStyle Hidden
+                if ($proc.ExitCode -ne 0) { throw "RegAsm /unregister failed (exit code $($proc.ExitCode)). Nothing was changed." }
+            } else {
+                Write-Host "The old .NET band is registered but its files are gone; delete HKLM\SOFTWARE\Classes\CLSID\$legacyClsid as administrator to clear it."
+            }
+        }
 
-        # Restart Explorer so it drops the old DLL; only then are older version folders deletable.
-        if ($isUpdate) {
-            Write-Host 'Restarting Explorer to load the new version...'
+        # regsvr32 is a GUI app: PowerShell neither waits for it nor sets $LASTEXITCODE.
+        Write-Host 'Registering the deskband...'
+        $proc = Start-Process regsvr32.exe -ArgumentList '/s', "`"$dll`"" -Wait -PassThru
+        if ($proc.ExitCode -ne 0) { throw "regsvr32 failed (exit code $($proc.ExitCode)). The deskband is not registered." }
+
+        # Explorer keeps the old DLL (Rust or .NET) loaded; restart it, and only then are old
+        # version folders deletable. The .NET band also leaves the taskbar only on this restart.
+        if ($isUpdate -or $legacyDll) {
+            Write-Host 'Restarting Explorer to unload the old version...'
             Get-Process explorer -ErrorAction SilentlyContinue | Stop-Process -Force
             Start-Sleep -Seconds 2
             if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer }
+            # The tray must exist again before ShowDeskBand below can reach it.
+            Start-Sleep -Seconds 3
             Get-ChildItem $root -Directory | Where-Object { $_.Name -ne $version } |
                 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+        }
+        if (-not $isUpdate) {
+            # Ask Windows to show the "enable toolbar?" prompt; failure only costs the manual toolbar step.
+            try {
+                if (-not ('MiniPlayerSetup.TrayDeskBand' -as [type])) {
+                    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+namespace MiniPlayerSetup {
+    [ComImport, Guid("6D67E846-5B9C-4db8-9CBC-DDE12F4254F1"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface ITrayDeskBand {
+        void ShowDeskBand(ref Guid clsid);
+        void HideDeskBand(ref Guid clsid);
+        void IsDeskBandShown(ref Guid clsid);
+        void DeskBandRegistrationChanged();
+    }
+    [ComImport, Guid("E6442437-6C68-4f52-94DD-2CFED267EFB9")]
+    class TrayDeskBandClass { }
+    public static class TrayDeskBand {
+        public static void Show(Guid clsid) {
+            ITrayDeskBand band = (ITrayDeskBand)new TrayDeskBandClass();
+            band.DeskBandRegistrationChanged();
+            band.ShowDeskBand(ref clsid);
+        }
+    }
+}
+'@
+                }
+                [MiniPlayerSetup.TrayDeskBand]::Show([Guid]$clsid)
+            } catch {
+                Write-Host "Could not ask Windows to show the toolbar: $($_.Exception.Message)"
+            }
         }
 
         $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\MiniPlayer'
@@ -89,11 +131,7 @@
         Set-ItemProperty $uninstallKey -Name NoRepair -Value 1 -Type DWord
 
         Write-Host "Mini Player $version installed to $installDir."
-        if ($isUpdate) {
-            Write-Host 'If the toolbar is not showing: right-click the taskbar > Toolbars > Mini Player.'
-        } else {
-            Write-Host 'Turn it on: right-click the taskbar > Toolbars > Mini Player.'
-        }
+        Write-Host 'If the toolbar is not showing: right-click the taskbar > Toolbars > Mini Player.'
     } finally {
         Remove-Item -Recurse -Force $temp -ErrorAction SilentlyContinue
     }

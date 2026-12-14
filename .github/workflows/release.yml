@@ -15,22 +15,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 9.0.x
-
       - name: Test
-        run: dotnet test Tests/MiniPlayerBand.Tests/MiniPlayerBand.Tests.csproj -c Release
+        working-directory: rust
+        run: cargo test
 
-      # The installer names its version folder from VERSION.txt, and RegAsm records the assembly version.
+      # MINIPLAYER_VERSION is read at compile time (src/sys/update.rs) for "Check for updates".
+      # The installer names its version folder from VERSION.txt.
       - name: Build and package
         shell: pwsh
         run: |
           $version = '${{ github.ref_name }}'.TrimStart('v')
-          dotnet build MiniPlayerBand.csproj -c Release -p:Version=$version
+          $env:MINIPLAYER_VERSION = $version
+          cargo build --release --manifest-path rust/Cargo.toml
+          if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
           $stage = 'dist/stage'
           New-Item -ItemType Directory -Force $stage | Out-Null
-          Copy-Item bin/Release/net48/*.dll $stage
+          Copy-Item rust/target/release/miniplayer_band.dll $stage
           Copy-Item scripts/uninstall.ps1 $stage
           Set-Content "$stage/VERSION.txt" $version -Encoding ascii
           Compress-Archive "$stage/*" dist/MiniPlayer-win10-x64.zip

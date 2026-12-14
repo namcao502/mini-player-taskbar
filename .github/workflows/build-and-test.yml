@@ -7,18 +7,12 @@ on:
     branches: [main]
 
 jobs:
-  build-and-test:
-    # net48 + WinForms + COM interop; needs a Windows runner regardless of the .NET SDK used to build it.
+  test:
+    # Windows-only crate (WinRT, Win32); the cdylib builds and tests on the Windows runner.
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: 9.0.x
-
-      - name: Build
-        run: dotnet build MiniPlayerBand.csproj -c Release
-
       - name: Test
-        run: dotnet test Tests/MiniPlayerBand.Tests/MiniPlayerBand.Tests.csproj -c Release
+        working-directory: rust
+        run: cargo test
