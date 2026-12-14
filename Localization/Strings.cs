@@ -1,13 +1,13 @@
 namespace MiniPlayerBand
 {
-    // One immutable bag of strings per language (built once, never mutated).
+    // One immutable bag of UI strings (built once, never mutated).
     // The literal values live in Loc.cs.
     sealed class Strings
     {
         // Right-click menu.
         public string Previous, PlayPause, Next, Stop;
         public string Copy, TitleAndArtist, TitleOnly, ArtistOnly;
-        public string About, Language, CheckUpdates;
+        public string About, CheckUpdates;
 
         // Update check dialogs ({0} = version numbers, or the error text).
         public string UpToDate, UpdateAvailable, UpdateFailed;

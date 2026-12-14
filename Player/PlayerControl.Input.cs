@@ -43,7 +43,7 @@ namespace MiniPlayerBand
 
         void OnTitleLeave(object sender, EventArgs e)
         {
-            _hoverZone = -1;  // else a language switch leaves stale text
+            _hoverZone = -1;  // re-entering the same zone must re-arm the tooltip
             _tipTimer.Stop();
             _tip.Hide();
         }

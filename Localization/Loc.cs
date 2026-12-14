@@ -1,18 +1,14 @@
-// UI strings, hand-rolled rather than .resx: the band ships as one RegAsm-registered DLL
-// and satellite probing is a burden. The Vietnamese literals need this file to stay UTF-8.
+// UI strings in one table, plus the first-run marker. English only; every string still goes
+// through Loc.S so the text lives in one place.
 
 using System;
-using System.Globalization;
 using System.IO;
 
 namespace MiniPlayerBand
 {
     static class Loc
     {
-        // Language names are shown as endonyms in both languages (standard practice).
-        public const string EnglishName = "English";
-        public const string VietnameseName = "Tiếng Việt";
-        public const string AppName = "Mini Player";  // product name, not translated
+        public const string AppName = "Mini Player";
 
         static readonly Strings En = new Strings
         {
@@ -25,7 +21,6 @@ namespace MiniPlayerBand
             TitleOnly = "Title only",
             ArtistOnly = "Artist only",
             About = "About / How to use",
-            Language = "Language",
             CheckUpdates = "Check for updates",
             UpToDate = "You have the latest version ({0}).",
             UpdateAvailable = "Version {0} is available (you have {1}).\n\nInstall it now? A PowerShell window will ask for administrator rights and restart Explorer.",
@@ -52,61 +47,13 @@ namespace MiniPlayerBand
             Ok = "OK",
         };
 
-        static readonly Strings Vi = new Strings
-        {
-            Previous = "Bài trước",
-            PlayPause = "Phát / Tạm dừng",
-            Next = "Bài sau",
-            Stop = "Dừng",
-            Copy = "Sao chép",
-            TitleAndArtist = "Tên bài và nghệ sĩ",
-            TitleOnly = "Chỉ tên bài",
-            ArtistOnly = "Chỉ nghệ sĩ",
-            About = "Giới thiệu / Cách dùng",
-            Language = "Ngôn ngữ",
-            CheckUpdates = "Kiểm tra cập nhật",
-            UpToDate = "Bạn đang dùng phiên bản mới nhất ({0}).",
-            UpdateAvailable = "Đã có phiên bản {0} (bạn đang dùng {1}).\n\nCài ngay? Cửa sổ PowerShell sẽ xin quyền quản trị và khởi động lại Explorer.",
-            UpdateFailed = "Không kiểm tra được cập nhật: {0}",
-
-            NoMedia = "Không có nội dung",
-            SmtcUnavailable = "SMTC không khả dụng",
-            VolumePrefix = "Âm lượng  ",
-            Muted = "Đã tắt tiếng",
-            Unmuted = "Đã bật tiếng",
-
-            AboutDesc = "Hiển thị ứng dụng đang phát (trình duyệt, Spotify, v.v.) qua Windows SMTC.",
-            ZonePrev = "Bài trước",
-            ZonePlay = "Phát / Dừng",
-            ZoneNext = "Bài sau",
-            FracLeft = "trái 1/4",
-            FracMiddle = "giữa 1/2",
-            FracRight = "phải 1/4",
-            CheatVolume = "Lăn chuột trên trình phát  =  âm lượng",
-            CheatMute = "Nhấn chuột giữa  =  tắt / bật tiếng",
-            CheatSeek = "Nhấn mép dưới  =  tua trong bài",
-            CheatMenu = "Nhấn chuột phải  =  menu (điều khiển, sao chép tên / nghệ sĩ)",
-            CheatHotkeys = "Ctrl + Trái / Phải  =  bài trước / sau;  Ctrl + Lên / Xuống  =  âm lượng",
-            Ok = "OK",
-        };
-
-        static Lang _current = Load();
-
-        // Current language. Setting it persists the choice immediately.
-        public static Lang Current
-        {
-            get => _current;
-            set { _current = value; Save(value); }
-        }
-
         // The active string table.
-        public static Strings S => _current == Lang.Vi ? Vi : En;
+        public static Strings S => En;
 
-        // ---- persistence: %AppData%\MiniPlayer\lang.txt holding "en" / "vi" ----
+        // ---- %AppData%\MiniPlayer\seen.txt: the About dialog has been shown once ----
 
         static string Dir =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "MiniPlayer");
-        static string FilePath => Path.Combine(Dir, "lang.txt");
         static string SeenPath => Path.Combine(Dir, "seen.txt");
 
         // Pure check, deliberately split from MarkSeen: writing here would spend the one
@@ -122,36 +69,6 @@ namespace MiniPlayerBand
                 File.WriteAllText(SeenPath, "1");
             }
             catch { }  // can't record it -> it shows again, which beats crashing
-        }
-
-        // Saved choice if present, else the Windows display language (vi -> Vietnamese).
-        static Lang Load()
-        {
-            try
-            {
-                if (File.Exists(FilePath) && File.ReadAllText(FilePath).Trim().Equals("vi", StringComparison.OrdinalIgnoreCase))
-                    return Lang.Vi;
-                if (File.Exists(FilePath))
-                    return Lang.En;
-            }
-            catch { }
-            try
-            {
-                if (CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("vi", StringComparison.OrdinalIgnoreCase))
-                    return Lang.Vi;
-            }
-            catch { }
-            return Lang.En;
-        }
-
-        static void Save(Lang lang)
-        {
-            try
-            {
-                Directory.CreateDirectory(Dir);
-                File.WriteAllText(FilePath, lang == Lang.Vi ? "vi" : "en");
-            }
-            catch { }  // a failed write just means the choice isn't remembered
         }
     }
 }

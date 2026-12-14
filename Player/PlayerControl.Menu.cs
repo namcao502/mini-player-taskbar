@@ -1,4 +1,4 @@
-// The right-click menu: transport, copy title / artist, language, update check, About. Built once
+// The right-click menu: transport, copy title / artist, update check, About. Built once
 // in the ctor; only the enabled/checked bits are refreshed when it opens.
 
 using System.Windows.Forms;
@@ -21,13 +21,6 @@ namespace MiniPlayerBand
             _miCopy = new ToolStripMenuItem(Loc.S.Copy);
             _miCopy.DropDownItems.AddRange(new ToolStripItem[] { _miCopyTitleArtist, _miCopyTitle, _miCopyArtist });
 
-            _miLangEn = new ToolStripMenuItem(Loc.EnglishName, null, (s, e) => SetLanguage(Lang.En));
-            _miLangVi = new ToolStripMenuItem(Loc.VietnameseName, null, (s, e) => SetLanguage(Lang.Vi));
-            _miLang = new ToolStripMenuItem(Loc.S.Language);
-            _miLang.DropDownItems.AddRange(new ToolStripItem[] { _miLangEn, _miLangVi });
-            _miLangEn.Checked = Loc.Current == Lang.En;
-            _miLangVi.Checked = Loc.Current == Lang.Vi;
-
             _miUpdate = new ToolStripMenuItem(Loc.S.CheckUpdates, null, (s, e) => _ = CheckForUpdatesAsync());
             _miAbout = new ToolStripMenuItem(Loc.S.About, null, (s, e) => ShowAbout());
 
@@ -37,42 +30,12 @@ namespace MiniPlayerBand
                 new ToolStripSeparator(),
                 _miCopy,
                 new ToolStripSeparator(),
-                _miLang,
-                new ToolStripSeparator(),
                 _miUpdate,
                 _miAbout,
             });
             _menu.Opening += (s, e) => RefreshMenu();
             ContextMenuStrip = _menu;         // right-click the band body
             _title.ContextMenuStrip = _menu;  // and the title
-        }
-
-        // Switch language: persist the choice, relabel everything.
-        void SetLanguage(Lang lang)
-        {
-            if (Loc.Current == lang) return;
-            Loc.Current = lang;  // persists to %AppData%\MiniPlayer\lang.txt
-            ApplyLanguage();
-        }
-
-        // Re-label every menu item for the current language and refresh the shown title.
-        void ApplyLanguage()
-        {
-            _miPrev.Text = Loc.S.Previous;
-            _miPlay.Text = Loc.S.PlayPause;
-            _miNext.Text = Loc.S.Next;
-            _miStop.Text = Loc.S.Stop;
-            _miCopy.Text = Loc.S.Copy;
-            _miCopyTitleArtist.Text = Loc.S.TitleAndArtist;
-            _miCopyTitle.Text = Loc.S.TitleOnly;
-            _miCopyArtist.Text = Loc.S.ArtistOnly;
-            _miLang.Text = Loc.S.Language;
-            _miLangEn.Checked = Loc.Current == Lang.En;
-            _miLangVi.Checked = Loc.Current == Lang.Vi;
-            _miUpdate.Text = Loc.S.CheckUpdates;
-            _miAbout.Text = Loc.S.About;
-
-            if (!_volTimer.Enabled) _title.Text = DisplayTitle();  // refresh a shown "no media"
         }
 
         // Refresh the dynamic bits just before the menu shows: enable transport only for

@@ -69,7 +69,7 @@ registered.
 | `Player/PlayerControl.cs` | Fields, ctor, `OnHandleCreated`, `SetTitle`, `UiPost`, `Dispose`. |
 | `Player/PlayerControl.Theme.cs` | `IsLight`/`Shade`, `ApplyTheme`, `OnUserPreferenceChanged`. |
 | `Player/PlayerControl.Paint.cs` | `OnPaintBackground`, `MeasureMetrics`, `DrawProgress`, `RepaintChrome`, `OnLayout`. |
-| `Player/PlayerControl.Menu.cs` | Right-click menu, language switch, copy helpers, `ShowAbout`. |
+| `Player/PlayerControl.Menu.cs` | Right-click menu, copy helpers, `ShowAbout`. |
 | `Player/PlayerControl.Smtc.cs` | Session pick + re-hook, title/playback/timeline reads, `RunCommand`. The selection/timing/heuristic math is split into `internal static` `*Core`/`Compute*` functions with no `Session` in their signature, specifically so `Tests/` can exercise them -- `Session` is a sealed WinRT COM class and can't be mocked. Keep new logic in the pure function and the instance method a thin wrapper, or the split silently drifts apart. |
 | `Player/PlayerControl.Input.cs` | Click zones, the hover tooltip, seek, wheel-volume, mute. |
 | `Player/PlayerControl.Hotkeys.cs` | Global `RegisterHotKey`: Ctrl+Left/Right prev/next (`MOD_NOREPEAT`), Ctrl+Up/Down volume. System-wide on purpose (user's choice), so it replaces word-jump in every app. AboutForm's demo fails to register (the band holds them) and that is fine. |
@@ -80,7 +80,7 @@ registered.
 | `Interop/TaskbarColor.cs` | `Sample()` — the taskbar's pixel color. |
 | `Interop/ZoneTip.cs` | Native tracking tooltip; the WinForms one cannot show here. |
 | `Ui/AboutForm.cs` | About / how-to dialog. Embeds a second, real `PlayerControl` (`firstRunEligible: false`) as a live, interactive demo instead of drawing a mock. |
-| `Localization/` | `Lang`, `Strings`, `Loc` (EN/VI table + persistence). |
+| `Localization/` | `Strings`, `Loc` (the English UI string table, read through `Loc.S`, plus the first-run marker). Vietnamese and the language menu were removed. |
 | `scripts/` | `register.bat`, `unregister.bat`, `rebuild.ps1`. Paths inside resolve `%~dp0..`. Plus `install.ps1` / `uninstall.ps1` for the `irm ... \| iex` install: one folder per version under `%LOCALAPPDATA%\Programs\MiniPlayer` (Explorer locks the loaded DLL), one UAC prompt for RegAsm. Keep both ASCII-only. `MINIPLAYER_INSTALL_BASE` points the installer at a local asset folder for testing. |
 | `.github/workflows/release.yml` | On a `v*` tag: test, build with `-p:Version`, publish `install.ps1` + `MiniPlayer-win10-x64.zip` + `SHA256SUMS.txt`. |
 | `Tests/MiniPlayerBand.Tests/` | xUnit project covering the pure `*Core`/`Compute*` functions above. Nests under the repo root alongside `MiniPlayerBand.csproj`, so that project excludes `Tests\**\*.cs` from its own implicit glob -- otherwise it compiles the test sources (and collides with their generated `AssemblyInfo.cs`) into itself too. |

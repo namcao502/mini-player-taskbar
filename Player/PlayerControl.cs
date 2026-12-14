@@ -67,8 +67,8 @@ namespace MiniPlayerBand
 
         // Right-click menu (built once; dynamic bits refreshed on Opening).
         readonly ContextMenuStrip _menu = new();
-        ToolStripMenuItem _miPrev, _miPlay, _miNext, _miStop, _miCopy, _miAbout, _miLang, _miUpdate;
-        ToolStripMenuItem _miCopyTitleArtist, _miCopyTitle, _miCopyArtist, _miLangEn, _miLangVi;
+        ToolStripMenuItem _miPrev, _miPlay, _miNext, _miStop, _miCopy, _miAbout, _miUpdate;
+        ToolStripMenuItem _miCopyTitleArtist, _miCopyTitle, _miCopyArtist;
 
         // Raised after the taskbar color is (re-)sampled, so the host can repaint its
         // own background to match. Read the new color from BandColor.
@@ -129,15 +129,15 @@ namespace MiniPlayerBand
             _ = Init();
         }
 
-        // _trackTitle holds the real title ("" = no media); the placeholder is localized
-        // only at display time, so a language switch cannot desync the sentinel.
+        // _trackTitle holds the real title ("" = no media); the placeholder is substituted
+        // only at display time, so it can never be mistaken for a real title.
         void SetTitle(string text)
         {
             _trackTitle = text ?? "";
             if (!_volTimer.Enabled) _title.Text = DisplayTitle();
         }
 
-        // What the title area should read for the current state + language.
+        // What the title area should read for the current state.
         string DisplayTitle() => _trackTitle.Length == 0 ? Loc.S.NoMedia : _trackTitle;
 
         // Marshal an action onto the control's UI thread.
