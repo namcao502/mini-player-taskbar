@@ -32,6 +32,9 @@ namespace MiniPlayerBand
         // The redirect target of /releases/latest names the newest tag; no API call, no JSON.
         static Version FetchLatestReleaseVersion()
         {
+            // explorer.exe has no .NET config, so the CLR defaults to SSL3/TLS 1.0, which GitHub
+            // rejects. Add TLS 1.2 rather than assign, so nothing else in Explorer loses a protocol.
+            ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             var request = (HttpWebRequest)WebRequest.Create(LatestReleaseUrl);
             request.Method = "HEAD";
             request.AllowAutoRedirect = false;
