@@ -1,0 +1,44 @@
+name: release
+
+# Push a tag like v1.2.0 to publish a release the one-line installer can fetch:
+#   irm https://github.com/namcao502/mini-player-taskbar/releases/latest/download/install.ps1 | iex
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Test
+        run: dotnet test Tests/MiniPlayerBand.Tests/MiniPlayerBand.Tests.csproj -c Release
+
+      # The installer names its version folder from VERSION.txt, and RegAsm records the assembly version.
+      - name: Build and package
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          dotnet build MiniPlayerBand.csproj -c Release -p:Version=$version
+          $stage = 'dist/stage'
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item bin/Release/net48/*.dll $stage
+          Copy-Item scripts/uninstall.ps1 $stage
+          Set-Content "$stage/VERSION.txt" $version -Encoding ascii
+          Compress-Archive "$stage/*" dist/MiniPlayer-win10-x64.zip
+          Copy-Item scripts/install.ps1 dist/
+          $hash = (Get-FileHash dist/MiniPlayer-win10-x64.zip -Algorithm SHA256).Hash
+          Set-Content dist/SHA256SUMS.txt "$hash  MiniPlayer-win10-x64.zip" -Encoding ascii
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create ${{ github.ref_name }} dist/install.ps1 dist/MiniPlayer-win10-x64.zip dist/SHA256SUMS.txt --title ${{ github.ref_name }} --generate-notes
