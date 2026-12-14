@@ -26,6 +26,10 @@ namespace MiniPlayerBand
             ArtistOnly = "Artist only",
             About = "About / How to use",
             Language = "Language",
+            CheckUpdates = "Check for updates",
+            UpToDate = "You have the latest version ({0}).",
+            UpdateAvailable = "Version {0} is available (you have {1}).\n\nInstall it now? A PowerShell window will ask for administrator rights and restart Explorer.",
+            UpdateFailed = "Could not check for updates: {0}",
 
             NoMedia = "No media",
             SmtcUnavailable = "SMTC unavailable",
@@ -60,6 +64,10 @@ namespace MiniPlayerBand
             ArtistOnly = "Chỉ nghệ sĩ",
             About = "Giới thiệu / Cách dùng",
             Language = "Ngôn ngữ",
+            CheckUpdates = "Kiểm tra cập nhật",
+            UpToDate = "Bạn đang dùng phiên bản mới nhất ({0}).",
+            UpdateAvailable = "Đã có phiên bản {0} (bạn đang dùng {1}).\n\nCài ngay? Cửa sổ PowerShell sẽ xin quyền quản trị và khởi động lại Explorer.",
+            UpdateFailed = "Không kiểm tra được cập nhật: {0}",
 
             NoMedia = "Không có nội dung",
             SmtcUnavailable = "SMTC không khả dụng",

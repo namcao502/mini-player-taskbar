@@ -73,6 +73,7 @@ registered.
 | `Player/PlayerControl.Smtc.cs` | Session pick + re-hook, title/playback/timeline reads, `RunCommand`. The selection/timing/heuristic math is split into `internal static` `*Core`/`Compute*` functions with no `Session` in their signature, specifically so `Tests/` can exercise them -- `Session` is a sealed WinRT COM class and can't be mocked. Keep new logic in the pure function and the instance method a thin wrapper, or the split silently drifts apart. |
 | `Player/PlayerControl.Input.cs` | Click zones, the hover tooltip, seek, wheel-volume, mute. |
 | `Player/PlayerControl.Hotkeys.cs` | Global `RegisterHotKey`: Ctrl+Left/Right prev/next (`MOD_NOREPEAT`), Ctrl+Up/Down volume. System-wide on purpose (user's choice), so it replaces word-jump in every app. AboutForm's demo fails to register (the band holds them) and that is fine. |
+| `Player/PlayerControl.Update.cs` | Menu "Check for updates": reads the `releases/latest` redirect (`.../tag/vX.Y.Z`, no API/JSON), compares with the assembly version (set from the tag by `release.yml`; a local build is 1.0.0.0), and on Yes opens PowerShell running the `irm ... \| iex` installer. |
 | `Player/MarqueeLabel.cs` | The scrolling title and the click-zone geometry (`ZoneAt`). Draws nothing on hover, on purpose. |
 | `Interop/CoreAudio.cs` | Raw Core Audio COM declarations (vtable order matters). |
 | `Interop/SystemVolume.cs` | `Adjust` / `ToggleMute` on the default render endpoint. |

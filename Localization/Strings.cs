@@ -7,7 +7,10 @@ namespace MiniPlayerBand
         // Right-click menu.
         public string Previous, PlayPause, Next, Stop;
         public string Copy, TitleAndArtist, TitleOnly, ArtistOnly;
-        public string About, Language;
+        public string About, Language, CheckUpdates;
+
+        // Update check dialogs ({0} = version numbers, or the error text).
+        public string UpToDate, UpdateAvailable, UpdateFailed;
 
         // Status text shown in the band title area.
         public string NoMedia, SmtcUnavailable, VolumePrefix, Muted, Unmuted;

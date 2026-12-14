@@ -67,7 +67,7 @@ namespace MiniPlayerBand
 
         // Right-click menu (built once; dynamic bits refreshed on Opening).
         readonly ContextMenuStrip _menu = new();
-        ToolStripMenuItem _miPrev, _miPlay, _miNext, _miStop, _miCopy, _miAbout, _miLang;
+        ToolStripMenuItem _miPrev, _miPlay, _miNext, _miStop, _miCopy, _miAbout, _miLang, _miUpdate;
         ToolStripMenuItem _miCopyTitleArtist, _miCopyTitle, _miCopyArtist, _miLangEn, _miLangVi;
 
         // Raised after the taskbar color is (re-)sampled, so the host can repaint its

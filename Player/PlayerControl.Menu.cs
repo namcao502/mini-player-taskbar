@@ -1,4 +1,4 @@
-// The right-click menu: transport, copy title / artist, language, About. Built once
+// The right-click menu: transport, copy title / artist, language, update check, About. Built once
 // in the ctor; only the enabled/checked bits are refreshed when it opens.
 
 using System.Windows.Forms;
@@ -28,6 +28,7 @@ namespace MiniPlayerBand
             _miLangEn.Checked = Loc.Current == Lang.En;
             _miLangVi.Checked = Loc.Current == Lang.Vi;
 
+            _miUpdate = new ToolStripMenuItem(Loc.S.CheckUpdates, null, (s, e) => _ = CheckForUpdatesAsync());
             _miAbout = new ToolStripMenuItem(Loc.S.About, null, (s, e) => ShowAbout());
 
             _menu.Items.AddRange(new ToolStripItem[]
@@ -38,6 +39,7 @@ namespace MiniPlayerBand
                 new ToolStripSeparator(),
                 _miLang,
                 new ToolStripSeparator(),
+                _miUpdate,
                 _miAbout,
             });
             _menu.Opening += (s, e) => RefreshMenu();
@@ -67,6 +69,7 @@ namespace MiniPlayerBand
             _miLang.Text = Loc.S.Language;
             _miLangEn.Checked = Loc.Current == Lang.En;
             _miLangVi.Checked = Loc.Current == Lang.Vi;
+            _miUpdate.Text = Loc.S.CheckUpdates;
             _miAbout.Text = Loc.S.About;
 
             if (!_volTimer.Enabled) _title.Text = DisplayTitle();  // refresh a shown "no media"
