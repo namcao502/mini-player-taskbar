@@ -6,7 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use windows::Win32::Foundation::{COLORREF, RECT};
 use windows::Win32::Graphics::Gdi::{
-    BeginPaint, CreateSolidBrush, DT_CALCRECT, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_SINGLELINE, DT_VCENTER, DeleteObject, DrawTextW,
+    BeginPaint, CreateSolidBrush, DT_CALCRECT, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_SINGLELINE, DT_VCENTER, DeleteObject, DRAW_TEXT_FORMAT, DrawTextW,
     EndPaint, FillRect, HDC, IntersectClipRect, PAINTSTRUCT, RestoreDC, SaveDC, SelectObject, SetBkMode, SetTextColor,
     TRANSPARENT,
 };
@@ -68,9 +68,7 @@ impl Player {
                 // Measured with the same DrawTextW call that draws the row, so "overflows" matches what is drawn.
                 let mut rect = RECT::default();
                 let mut text = row.clone();
-                unsafe {
-                    DrawTextW(hdc, &mut text, &mut rect, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
-                }
+                draw_row(hdc, &mut text, &mut rect, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX);
                 rect.right - rect.left
             })
             .collect();
@@ -122,11 +120,11 @@ impl Player {
                 if scrolling && row_overflows {
                     for shift in [-offset, -offset + period] {
                         let mut rect = RECT { left: layout.area.left + shift, top, right: layout.area.left + shift + period, bottom: top + band_height };
-                        DrawTextW(hdc, &mut row, &mut rect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+                        draw_row(hdc, &mut row, &mut rect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
                     }
                 } else {
                     let mut rect = RECT { left: layout.area.left, top, right: layout.area.right, bottom: top + band_height };
-                    DrawTextW(hdc, &mut row, &mut rect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+                    draw_row(hdc, &mut row, &mut rect, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
                 }
             }
             SelectObject(hdc, old_font);
@@ -169,5 +167,32 @@ fn fill(hdc: HDC, rect: &RECT, color: u32) {
         let brush = CreateSolidBrush(COLORREF(color));
         FillRect(hdc, rect, brush);
         let _ = DeleteObject(brush.into());
+    }
+}
+
+/// DrawTextW with a length: an empty Rust slice has a dangling pointer, which user32 still
+/// reads even at length 0 -- that crashed Explorer in a loop on an empty artist row.
+fn draw_row(hdc: HDC, text: &mut [u16], rect: &mut RECT, format: DRAW_TEXT_FORMAT) -> i32 {
+    if text.is_empty() {
+        return 0;
+    }
+    unsafe { DrawTextW(hdc, text, rect, format) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use windows::Win32::Graphics::Gdi::{CreateCompatibleDC, DeleteDC};
+
+    #[test]
+    fn empty_row_is_not_passed_to_draw_text() {
+        unsafe {
+            let hdc = CreateCompatibleDC(None);
+            let mut rect = RECT { left: 0, top: 0, right: 100, bottom: 20 };
+            let mut empty: Vec<u16> = Vec::new();
+            assert_eq!(draw_row(hdc, &mut empty, &mut rect, DT_CALCRECT | DT_SINGLELINE | DT_NOPREFIX), 0);
+            assert_eq!(draw_row(hdc, &mut empty, &mut rect, DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS), 0);
+            let _ = DeleteDC(hdc);
+        }
     }
 }
